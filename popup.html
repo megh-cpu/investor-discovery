@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>InvestorScan Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#080810;--s1:#0e0e18;--s2:#13131f;--s3:#1a1a2a;
+  --b:#252538;--b2:#2e2e48;
+  --acc:#4ade80;--acc2:#818cf8;--acc3:#f472b6;--acc4:#fbbf24;
+  --t:#e2e8f0;--m:#64748b;--d:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{width:500px;background:var(--bg);color:var(--t);font-family:'Syne',sans-serif;overflow-x:hidden;}
+
+/* HEADER */
+.hdr{
+  background:linear-gradient(135deg,#0a0a16,#0d0d1c);
+  border-bottom:1px solid var(--b);padding:13px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{display:flex;align-items:center;gap:9px;}
+.logo-ico{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-t{font-size:16px;font-weight:800;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-s{font-size:9px;font-family:'DM Mono',monospace;color:var(--m);-webkit-text-fill-color:var(--m);}
+.ver{font-size:10px;font-family:'DM Mono',monospace;background:rgba(74,222,128,.1);color:var(--acc);border:1px solid rgba(74,222,128,.25);border-radius:20px;padding:2px 9px;}
+
+/* STATUS BAR */
+.status-bar{
+  padding:7px 16px;background:var(--s2);border-bottom:1px solid var(--b);
+  display:flex;align-items:center;gap:8px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--m);flex-shrink:0;transition:all .3s;}
+.dot.on{background:var(--acc);box-shadow:0 0 5px var(--acc);}
+.dot.warn{background:var(--acc4);box-shadow:0 0 4px var(--acc4);}
+.status-txt{flex:1;font-size:10px;font-family:'DM Mono',monospace;color:var(--m);}
+.status-txt b{color:var(--t);}
+.scan-count{font-size:10px;font-family:'DM Mono',monospace;color:var(--acc);font-weight:700;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--b);}
+.stat-box{padding:9px 8px;text-align:center;border-right:1px solid var(--b);background:var(--s1);}
+.stat-box:last-child{border-right:none;}
+.stat-n{font-size:22px;font-weight:800;font-family:'DM Mono',monospace;line-height:1;}
+.stat-n.g{color:var(--acc);}
+.stat-n.b{color:var(--acc2);}
+.stat-n.y{color:var(--acc4);}
+.stat-l{font-size:9px;font-family:'DM Mono',monospace;color:var(--m);margin-top:3px;}
+
+/* SCAN CONTROLS */
+.controls{padding:9px 16px;border-bottom:1px solid var(--b);display:flex;gap:7px;align-items:center;}
+.url-input{
+  flex:1;padding:8px 11px;
+  background:var(--s2);border:1px solid var(--b);border-radius:7px;
+  color:var(--t);font-family:'DM Mono',monospace;font-size:10px;outline:none;
+  transition:border-color .2s;
+}
+.url-input:focus{border-color:var(--acc2);}
+.url-input::placeholder{color:var(--m);}
+.btn{padding:9px 13px;border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px;border:1px solid;white-space:nowrap;}
+.btn-scan{background:linear-gradient(135deg,var(--acc),#22c55e);border-color:transparent;color:#052e16;}
+.btn-scan:hover:not(:disabled){filter:brightness(1.08);}
+.btn-scan:disabled{background:var(--s2);color:var(--m);border-color:var(--b);cursor:not-allowed;}
+.btn-clr{background:transparent;border-color:var(--b);color:var(--m);}
+.btn-clr:hover{border-color:var(--d);color:var(--d);}
+.spin{width:12px;height:12px;border:2px solid rgba(5,46,22,.25);border-top-color:#052e16;border-radius:50%;animation:spin .6s linear infinite;display:none;}
+.btn-scan.loading .spin{display:block;} .btn-scan.loading .btxt{display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* PRESETS */
+.presets{padding:6px 16px;border-bottom:1px solid var(--b);display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.pl{font-size:9px;font-family:'DM Mono',monospace;color:var(--m);white-space:nowrap;}
+.preset{font-size:9px;font-family:'DM Mono',monospace;padding:3px 8px;border:1px solid var(--b);border-radius:5px;background:transparent;color:var(--m);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.preset:hover{border-color:var(--acc2);color:var(--acc2);}
+
+/* FILTERS */
+.filters{padding:7px 16px;border-bottom:1px solid var(--b);display:flex;gap:6px;align-items:center;}
+select,.fi{background:var(--s2);border:1px solid var(--b);border-radius:7px;color:var(--t);font-family:'DM Mono',monospace;font-size:10px;padding:6px 9px;outline:none;transition:border-color .2s;cursor:pointer;}
+select option{background:#13131f;} .fi{flex:1;} .fi:focus,select:focus{border-color:var(--acc2);}
+.fi::placeholder{color:var(--m);}
+.sf{display:flex;gap:4px;}
+.sfb{font-size:9px;font-family:'DM Mono',monospace;padding:5px 7px;border:1px solid var(--b);border-radius:5px;background:transparent;color:var(--m);cursor:pointer;transition:all .15s;}
+.sfb.a-all{border-color:var(--acc2);color:var(--acc2);background:rgba(129,140,248,.08);}
+.sfb.a-top{border-color:#16a34a;color:#4ade80;background:rgba(74,222,128,.08);}
+.sfb.a-hi{border-color:#ca8a04;color:#fbbf24;background:rgba(251,191,36,.08);}
+.sfb.a-med{border-color:#6366f1;color:#a5b4fc;background:rgba(99,102,241,.08);}
+
+/* RESULTS */
+.results{height:270px;overflow-y:auto;padding:4px 0;}
+.results::-webkit-scrollbar{width:3px;}
+.results::-webkit-scrollbar-thumb{background:var(--b);border-radius:2px;}
+
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:9px;padding:24px;text-align:center;}
+.empty-ico{font-size:34px;opacity:.35;}
+.empty-t{font-size:13px;font-weight:700;color:var(--t);opacity:.5;}
+.empty-s{font-size:10px;font-family:'DM Mono',monospace;color:var(--m);line-height:1.9;}
+
+/* INVESTOR ROW — clean list style */
+.inv-row{
+  margin:2px 8px;padding:8px 11px;
+  background:var(--s2);border:1px solid var(--b);border-radius:9px;
+  display:flex;align-items:center;gap:9px;
+  transition:all .15s;animation:fin .2s ease both;
+  position:relative;
+}
+.inv-row:hover{border-color:var(--acc2);background:var(--s3);}
+@keyframes fin{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+/* right-click context menu handled via JS */
+.inv-row:hover .inv-name{color:var(--acc);}
+
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc3));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+
+.inv-info{flex:1;min-width:0;}
+.inv-name{font-size:12px;font-weight:700;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .15s;}
+.inv-role{font-size:10px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.inv-meta{display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap;}
+.inv-loc{font-size:9px;color:var(--m);font-family:'DM Mono',monospace;}
+.inv-follow{font-size:9px;color:var(--acc2);font-family:'DM Mono',monospace;}
+.inv-email{font-size:9px;color:var(--acc3);font-family:'DM Mono',monospace;overflow:hidden;text-overflow:ellipsis;max-width:180px;}
+.inv-kws{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap;}
+.kw{font-size:8px;font-family:'DM Mono',monospace;padding:1px 5px;border-radius:3px;background:rgba(129,140,248,.08);color:var(--acc2);border:1px solid rgba(129,140,248,.12);}
+
+.inv-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.score-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;font-family:'DM Mono',monospace;}
+.chk{width:13px;height:13px;accent-color:var(--acc);cursor:pointer;flex-shrink:0;}
+
+/* CONTEXT MENU */
+.ctx-menu{
+  position:fixed;background:var(--s3);border:1px solid var(--b2);
+  border-radius:8px;padding:4px 0;min-width:160px;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:9999;
+  font-family:'DM Mono',monospace;font-size:11px;
+}
+.ctx-item{
+  padding:7px 14px;color:var(--t);cursor:pointer;
+  display:flex;align-items:center;gap:8px;transition:background .12s;
+}
+.ctx-item:hover{background:var(--b2);color:var(--acc);}
+.ctx-sep{height:1px;background:var(--b);margin:3px 0;}
+
+/* EXPORT */
+.export{padding:8px 16px;border-top:1px solid var(--b);display:flex;gap:6px;align-items:center;background:var(--s1);}
+.selall{font-size:10px;font-family:'DM Mono',monospace;padding:6px 9px;border:1px solid var(--b);border-radius:7px;background:transparent;color:var(--m);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.selall:hover{border-color:var(--acc2);color:var(--acc2);}
+.ebtn{flex:1;padding:8px 9px;border:1px solid;border-radius:7px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:4px;}
+.ecsv{border-color:rgba(74,222,128,.4);color:var(--acc);background:rgba(74,222,128,.05);}
+.ecsv:hover{background:rgba(74,222,128,.12);border-color:var(--acc);}
+.edoc{border-color:rgba(129,140,248,.4);color:var(--acc2);background:rgba(129,140,248,.05);}
+.edoc:hover{background:rgba(129,140,248,.12);border-color:var(--acc2);}
+
+/* TOAST */
+.toast{position:fixed;bottom:10px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--s3);border:1px solid var(--b);border-radius:8px;padding:7px 15px;font-size:11px;font-family:'DM Mono',monospace;color:var(--t);transition:transform .25s;z-index:9998;white-space:nowrap;max-width:470px;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:rgba(74,222,128,.5);color:var(--acc);}
+.toast.err{border-color:rgba(248,113,113,.5);color:var(--d);}
+.toast.info{border-color:rgba(129,140,248,.5);color:var(--acc2);}
+
+.more-wrap{text-align:center;padding:5px 0;}
+.morebtn{font-size:10px;font-family:'DM Mono',monospace;padding:4px 14px;border:1px solid rgba(74,222,128,.3);border-radius:6px;background:transparent;color:var(--acc);cursor:pointer;}
+.morebtn:hover{background:rgba(74,222,128,.07);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-ico">📡</div>
+    <div>
+      <div class="logo-t">InvestorScan Pro</div>
+      <div class="logo-s">INVESTOR DATABASE ENGINE</div>
+    </div>
+  </div>
+  <div class="ver">v5.0</div>
+</div>
+
+<!-- STATUS -->
+<div class="status-bar">
+  <div class="dot" id="dot"></div>
+  <div class="status-txt" id="statusTxt">Detecting LinkedIn tab…</div>
+  <div class="scan-count" id="scanCount"></div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-box">
+    <div class="stat-n g" id="stDB">0</div>
+    <div class="stat-l">INVESTORS</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-n b" id="stFilt">0</div>
+    <div class="stat-l">FILTERED</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-n y" id="stSel">0</div>
+    <div class="stat-l">SELECTED</div>
+  </div>
+</div>
+
+<!-- SCAN -->
+<div class="controls">
+  <input class="url-input" id="scanUrl"
+    value="https://www.linkedin.com/search/results/people/?keywords=angel%20investor"
+    placeholder="LinkedIn search URL…"/>
+  <button class="btn btn-scan" id="scanBtn" disabled>
+    <span class="btxt">⚡ Scan</span>
+    <div class="spin"></div>
+  </button>
+  <button class="btn btn-clr" id="clrBtn" title="Clear database">🗑</button>
+</div>
+
+<!-- PRESETS -->
+<div class="presets">
+  <span class="pl">QUICK:</span>
+  <button class="preset" data-url="https://www.linkedin.com/search/results/people/?keywords=angel%20investor">Angel Investors</button>
+  <button class="preset" data-url="https://www.linkedin.com/search/results/people/?keywords=venture%20capital">Venture Capital</button>
+  <button class="preset" data-url="https://www.linkedin.com/search/results/people/?keywords=startup%20investor">Startup Investors</button>
+  <button class="preset" data-url="https://www.linkedin.com/search/results/people/?keywords=seed%20investor">Seed Investors</button>
+  <button class="preset" data-url="https://www.linkedin.com/search/results/people/?keywords=vc%20partner">VC Partners</button>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <select id="industryFlt" title="Select industry to search for industry-focused investors">
+    <option value="">🏭 All Industries</option>
+    <option value="AI & ML">🤖 AI &amp; ML</option>
+    <option value="SaaS">☁️ SaaS</option>
+    <option value="FinTech">💳 FinTech</option>
+    <option value="EdTech">🎓 EdTech</option>
+    <option value="Web3">🌐 Web3</option>
+    <option value="Crypto">₿ Crypto</option>
+    <option value="DeepTech">🔬 DeepTech</option>
+    <option value="ClimateTech">🌱 ClimateTech</option>
+  </select>
+  <select id="cntryFlt">
+    <option value="">🌍 All Countries</option>
+    <option value="united states">🇺🇸 United States</option>
+    <option value="united kingdom">🇬🇧 United Kingdom</option>
+    <option value="india">🇮🇳 India</option>
+    <option value="germany">🇩🇪 Germany</option>
+    <option value="canada">🇨🇦 Canada</option>
+    <option value="singapore">🇸🇬 Singapore</option>
+    <option value="australia">🇦🇺 Australia</option>
+    <option value="france">🇫🇷 France</option>
+    <option value="israel">🇮🇱 Israel</option>
+    <option value="uae">🇦🇪 UAE</option>
+    <option value="brazil">🇧🇷 Brazil</option>
+    <option value="japan">🇯🇵 Japan</option>
+    <option value="china">🇨🇳 China</option>
+  </select>
+  <input class="fi" id="fltQ" placeholder="🔍 Name / firm / role…" type="text"/>
+  <div class="sf">
+    <button class="sfb a-all" data-s="all">ALL</button>
+    <button class="sfb" data-s="top">TOP</button>
+    <button class="sfb" data-s="hi">HIGH</button>
+    <button class="sfb" data-s="med">MED</button>
+  </div>
+</div>
+
+<!-- RESULTS LIST -->
+<div class="results" id="results">
+  <div class="empty">
+    <div class="empty-ico">🔭</div>
+    <div class="empty-t">No investors yet</div>
+    <div class="empty-s">
+      1. Open a LinkedIn tab<br/>
+      2. Pick a Quick preset (Angel Investors etc)<br/>
+      3. <b>Optional:</b> pick an Industry filter<br/>
+      &nbsp;&nbsp;&nbsp;→ it adds that industry to the search<br/>
+      4. Click ⚡ Scan — results appear live
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT -->
+<div class="export">
+  <button class="selall" id="selAll">☑ Select All</button>
+  <button class="ebtn ecsv" id="csvBtn">📄 Export CSV</button>
+  <button class="ebtn edoc" id="docBtn">🌐 HTML Report</button>
+</div>
+
+<!-- CONTEXT MENU (hidden) -->
+<div class="ctx-menu" id="ctxMenu" style="display:none">
+  <div class="ctx-item" id="ctxOpen">🔗 Open Profile</div>
+  <div class="ctx-item" id="ctxCopy">📋 Copy Profile URL</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctxSel">☑ Select / Deselect</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="popup.js"></script>
+</body>
+</html>
